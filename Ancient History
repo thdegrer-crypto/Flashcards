@@ -1,682 +1,161 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Ancient History</title>
-<style>
-  :root{
-    /* Compact spacing */
-    --slot-w:80px; --slot-h:34px; --gap:4px;
-
-    /* Axis & offsets */
-    --lane-h:210px; --axis-top:108px;
-    --off-top:80px;     /* top capsule distance from axis */
-    --off-bottom:50px;  /* bottom capsule distance (raised closer to axis) */
-    --stem-scale:0.65;  /* stems are 65% of the offset */
-
-    /* Medieval palette (stone + gilded accents) */
-    --fg:#1d1b16;
-    --muted:#4b4537;
-    --bg1:#e8dcb9; --bg2:#d6c7a1; --bg3:#b9a480;  /* parchment gradient */
-    --panel:#efe6cf; --panel-b:#a08e6b;
-
-    /* Buttons */
-    --btn:#cf5950; --btn-b:#a14d14; --btnH:#cc5a16;
-    --btnP:#b1271e; --btnP-b:#8b1d1d; --btnP-H:#7c3a19;
-
-    /* Timeline colors */
-    --axis:#000;  /* black axis */
-    --stem:#777;  /* medium gray stems */
-
-    /* Capsules & chips */
-    --cap-bg:rgba(255,242,155,0.78); --cap-b:#a5691c;
-    --chip-bg:#fff9e6; --chip-b:#a5691c;
-  }
-
-  *{box-sizing:border-box}
-  html,body{
-    margin:0; font-family:system-ui,Segoe UI,Roboto,sans-serif; color:var(--fg);
-    background:linear-gradient(to bottom, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
-  }
-  .wrap{width:100%;padding:16px 10px}
-  h1{margin:0 0 4px;font-size:26px}
-  .sub{color:var(--muted);margin-bottom:10px}
-
-  button{background:var(--btn);color:var(--fg);border:1px solid var(--btn-b);border-radius:12px;padding:8px 12px;cursor:pointer;transition:background .2s}
-  button:hover{background:var(--btnH)}
-  button.primary{background:var(--btnP);border:1px solid var(--btnP-b);color:#fff;font-weight:700}
-  button.primary:hover{background:var(--btnP-H)}
-
-  .panel{background:#ffe9b388;border:1px solid #a5691c;border-radius:14px;padding:10px;margin-bottom:10px}
-  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-  .hud{display:flex;gap:14px;align-items:center;font-weight:700;color:#3a2606}
-  .hud .pill{padding:4px 8px;border:1px solid #a5691c;border-radius:999px;background:#fff9e0}
-
-  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:#fff4d7;border:1px solid var(--chip-b);border-radius:10px}
-  .chip{
-    user-select:none; -webkit-user-select:none; touch-action:none;
-    background:var(--chip-bg); border:1px solid var(--chip-b);
-    padding:6px 10px; border-radius:999px; box-shadow:0 4px 10px rgba(0,0,0,.08);
-    cursor:grab; font-weight:600; font-size:14px; white-space:nowrap; max-width:360px; overflow:hidden; text-overflow:ellipsis;
-  }
-  .chip.dragging{opacity:.93;cursor:grabbing;box-shadow:0 8px 16px rgba(0,0,0,.18)}
-  .ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;transform:translate3d(0,0,0)}
-
-  /* Timeline */
-  .lane-wrap{position:relative;border:1px solid #d8c195;background:#fff;border-radius:12px;padding:14px;overflow-x:hidden}
-  .lane{position:relative;height:var(--lane-h);min-width:100%}
-  .axis{position:absolute;left:0;right:0;top:var(--axis-top);height:2px;background:var(--axis);z-index:2;pointer-events:none}
-
-  .stem{position:absolute;width:2px;background:var(--stem);z-index:2;pointer-events:none}
-
-  /* Date labels; we place them above for top slots, below for bottom slots */
-  .date{
-    position:absolute; z-index:3; pointer-events:none;
-    font-size:12px; font-weight:900; color:#1c1201; text-align:left;
-    transform:translateX(2px); white-space:nowrap;
-  }
-
-  .slot{
-    position:absolute; width:var(--slot-w); height:var(--slot-h);
-    border-radius:999px; display:flex; align-items:center; justify-content:center;
-    text-align:center; padding:0 8px; z-index:3;
-    background:var(--cap-bg); border:2px dashed var(--cap-b); color:#2a1a00; font-weight:700;
-  }
-  .slot.hover{box-shadow:0 0 0 4px rgba(0,0,0,.08)}
-
-  .label{
-    position:absolute; width:var(--slot-w); padding:0 2px; background:transparent; border:0; height:auto; z-index:3;
-    color:#1a1200; font-weight:800; font-size:14px; text-align:center; pointer-events:none;
-  }
-
-  .end{text-align:center;padding:10px}
-  .hidden{display:none}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ancient History Flashcards</title>
+  <style>
+    :root { --bg:#d9a066; --card:rgb(234,145,28); --muted:#8c5a2b; --fg:#fdf6e3; --accent:#6b2f14 }
+    html,body{margin:0;height:100%;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;background:linear-gradient(to bottom, rgb(247, 217, 80) 0%, rgb(227, 193, 45) 50%, rgb(186, 133, 20) 100%);color:var(--fg)}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    .title{font-size:20px;font-weight:800;margin:0 0 16px;color:var(--muted);text-shadow:2px 3px 6px rgba(0,0,0,0.5);}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    select{min-width:320px}
+    button{background:rgb(207, 89, 80);color:var(--fg);border:1px solid #a14d14;border-radius:12px;padding:10px 14px;cursor:pointer;transition:background .2s}
+    button:hover{background:#cc5a16}
+    button.primary{background:rgb(177, 39, 30);border:1px solid #8b1d1d;color:#fff;font-weight:700}
+    button.primary:hover{background:#7c3a19}
+    .chip{font-size:12px;padding:4px 8px;border:1px solid #dba45c;border-radius:999px;color:#fff6e4;background:#f4b96b}
+    .progress{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;font-size:13px;color:var(--muted)}
+    .card{background:rgb(227, 164, 28);border:1px solid #5a2e0f;border-radius:18px;padding:28px;min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.4);margin-top:16px}
+    .side{max-width:100%;font-size:22px;line-height:1.45;color:#ffffff}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+    .kbd{padding:2px 6px;border:1px solid #8a3b3f;border-bottom-width:2px;border-radius:6px;background:#4b2024;color:#f1e5d0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas}
+  </style>
 </head>
 <body>
-<div id="app-anc" class="wrap">
-  <h1>Ancient History</h1>
-  <div class="sub">Drag each <b>event</b> to its year.</div>
-
-  <div class="panel">
-    <div class="bar">
-      <div class="hud">
-        <span class="pill">⏱️ Time: <span id="time-anc">00:00</span></span>
-        <span class="pill">✅ Correct: <span id="correct-anc">0</span></span>
-        <span class="pill">🎯 Attempts: <span id="tries-anc">0</span></span>
-      </div>
-      <div class="bar">
-        <button id="start-anc" class="primary">Start</button>
-        <button id="restart-anc">Restart</button>
-      </div>
+  <div class="wrap">
+    <h1 class="title">V. Roman Republic</h1>
+    <div class="row" style="margin-bottom:8px">
+      <button id="refreshBtn">Choose set &#x2192</button>
+      <select id="fileList"><option>(loading…)</option></select>
+      <button id="loadBtn" class="primary">Load Set</button>
+      <span id="status" class="chip">Idle</span>
     </div>
-  </div>
-
-  <div class="lane-wrap">
-    <div class="lane" id="lane-anc">
-      <div class="axis"></div>
-      <div id="ticks-anc"></div>
-      <div id="slots-anc"></div>
+    <div class="row" style="font-size:12px;color:var(--muted)">
+      <span><code></code><code></code><code></code><code></code><code></code></span>
     </div>
-  </div>
 
-  <div class="chips" id="chips-anc" style="margin-top:8px"></div>
-
-  <div id="end-anc" class="panel hidden end">
-    <h3>You finished!</h3>
-    <p id="summary-anc"></p>
-    <button class="primary" id="again-anc">Play Again</button>
-  </div>
-</div>
-
-<script>
-(function(){
-  const root=document.getElementById('app-anc');
-  const q=s=>root.querySelector(s);
-  const qa=s=>Array.from(root.querySelectorAll(s));
-  const uid=()=>('id-'+Math.random().toString(36).slice(2)+Date.now());
-
-  function dateKey(str){
-    const neg = /^-/.test(str);
-    const p = str.replace(/^-/,'').split('-');
-    const y = +(p[0]||'1'), m=+(p[1]||'1'), d=+(p[2]||'1');
-    const k=(y*12+(m-1))*31+(d-1);
-    return neg? -k : k;
-  }
-
-  /* Single-year points only — from your text */
- const DATA = [
-  { tick:"A.D. 476", d:"0476", label:"Medieval Ages begin" },
-  { tick:"500s", d:"0500", label:"Justinian expands Eastern Roman Empire" },
-  { tick:"1453", d:"1453", label:"Eastern Roman Empire falls to Muslim Turks" },
-  { tick:"600s", d:"0600", label:"Arab Muslims conquer the Holy Land" },
-  { tick:"1054", d:"1054", label:"Great Schism divides the Church" },
-  { tick:"51 B.C.", d:"-0051", label:"Germanic barbarians practice human sacrifices" },
-  { tick:"485", d:"0485", label:"Clovis I crowned King of the Franks" },
-  { tick:"732", d:"0732", label:"Charles Martel stops Muslim advance into France" },
-  { tick:"800", d:"0800", label:"Charlemagne crowned Holy Roman Emperor" },
-  { tick:"A.D. 43", d:"0043", label:"Romans conquer Britain" },
-  { tick:"410", d:"0410", label:"Roman soldiers withdraw from Britain" },
-  { tick:"800", d:"0800", label:"Alfred the Great rules England" },
-  { tick:"1000", d:"1000", label:"Viking invasions of Britain end" },
-  { tick:"1066", d:"1066", label:"William the Conqueror wins the Battle of Hastings" },
-  { tick:"500", d:"0500", label:"Slavs settle along Black and Baltic rivers" },
-  { tick:"800", d:"0800", label:"Swedish Vikings conquer Russian Slavs" },
-  { tick:"900", d:"0900", label:"Russians convert to Christianity" },
-  { tick:"1200", d:"1200", label:"Mongols conquer the Russians" },
-  { tick:"638", d:"0638", label:"Muslims conquer the Holy Land" },
-  { tick:"1015", d:"1015", label:"Crusades begin" },
-  { tick:"1241", d:"1241", label:"Crusades end" },
-  { tick:"1215", d:"1215", label:"Magna Carta limits English King's power" },
-  { tick:"1289", d:"1289", label:"England establishes Parliament" },
-  { tick:"700", d:"0700", label:"Muslim Moors begin ruling Spain and Portugal" },
-  { tick:"1492", d:"1492", label:"Christian Reconquista ends Muslim rule in Spain" },
-  { tick:"1337", d:"1337", label:"Hundred Years' War begins" },
-  { tick:"1453", d:"1453", label:"Hundred Years' War ends" },
-  { tick:"1347", d:"1347", label:"Black Death begins in Europe" },
-  { tick:"1400", d:"1400", label:"Black Death ends" },
-  { tick:"570", d:"0570", label:"Birth of Muhammad" },
-  { tick:"600", d:"0600", label:"Muslim conquests begin" },
-  { tick:"1100", d:"1100", label:"Muslim conquests end" },
-  { tick:"700", d:"0700", label:"Start of Islamic Golden Age" },
-  { tick:"1200", d:"1200", label:"End of Islamic Golden Age" },
-  { tick:"1000", d:"1000", label:"Beginning of the 11th century" },
-  { tick:"1099", d:"1099", label:"End of the 11th century; Turks establish empire" },
-  { tick:"1453", d:"1453", label:"Ottomans conquer Constantinople (Byzantium)" },
-  { tick:"1492", d:"1492", label:"Spanish victory in the Reconquista" },
-  { tick:"900", d:"0900", label:"Islam spreads to East Africa" },
-  { tick:"1480", d:"1480", label:"Portugal conquers Swahili city-states" },
-  { tick:"1500 B.C.", d:"-1500", label:"Mayan civilization begins" },
-  { tick:"1519", d:"1519", label:"Mayan civilization ends" },
-  { tick:"1100", d:"1100", label:"Incan civilization begins" },
-  { tick:"1532", d:"1532", label:"Incan civilization ends" },
-  { tick:"1200", d:"1200", label:"Aztec Empire begins" },
-  { tick:"1521", d:"1521", label:"Aztec Empire ends" },
-  { tick:"1527", d:"1527", label:"Martin Luther begins the Reformation" },
-  { tick:"1400", d:"1400", label:"Start of Age of Exploration" },
-  { tick:"1700", d:"1700", label:"End of Age of Exploration" },
-  { tick:"700", d:"0700", label:"Reconquista begins" },
-  { tick:"1492", d:"1492", label:"Reconquista ends" }
-];
-
-  let state={events:[],ordered:[],cards:[],placed:0,tries:0,t0:0,timer:null};
-
-  function buildTimeline(){
-    const css=getComputedStyle(document.documentElement);
-    const W=parseInt(css.getPropertyValue('--slot-w'));
-    const H=parseInt(css.getPropertyValue('--slot-h'));
-    const AX=parseInt(css.getPropertyValue('--axis-top'));
-    const OFFT=parseInt(css.getPropertyValue('--off-top'));
-    const OFFB=parseInt(css.getPropertyValue('--off-bottom'));
-    const STEMSCALE=parseFloat(css.getPropertyValue('--stem-scale'))||0.65;
-
-    const slots=q('#slots-anc'); slots.innerHTML='';
-    const lane=q('#lane-anc');
-    lane.style.width='100%'; // fill container
-    const innerW=lane.getBoundingClientRect().width; // robust width
-
-    // order events chronologically
-    state.ordered = state.events.slice().sort((a,b)=>dateKey(a.d)-dateKey(b.d));
-    const n = state.ordered.length;
-    const step = innerW / n; // even spacing across width
-
-    // clear old stems/dates
-    qa('.stem,.date').forEach(n=>n.remove());
-
-    for(let i=0;i<n;i++){
-      const up   = (i%2===0);
-      const off  = up ? OFFT : OFFB;
-      const stemLen = Math.round(off * STEMSCALE);
-      const center = Math.round((i + 0.5) * step);
-      const left   = Math.round(center - W/2);
-
-      /* stem (gray), from axis toward capsule */
-      const stem=document.createElement('div');
-      stem.className='stem';
-      stem.style.left=(center-1)+'px';
-      stem.style.top = up ? (AX - stemLen)+'px' : (AX + 2)+'px';
-      stem.style.height = stemLen+'px';
-      lane.appendChild(stem);
-
-      /* date label: ABOVE axis for top slots, BELOW axis for bottom slots */
-      const date=document.createElement('div');
-      date.className='date';
-      date.style.left = center+'px';
-      date.style.top  = up ? (AX - 18)+'px' : (AX + 6)+'px';
-      date.textContent = state.ordered[i].tick;
-      lane.appendChild(date);
-
-      /* capsule slot */
-      const slot=document.createElement('div');
-      slot.className='slot';
-      slot.dataset.idx=i;
-      slot.style.left=left+'px';
-      slot.style.top = up ? (AX - off - H)+'px' : (AX + off)+'px';
-      slots.appendChild(slot);
-    }
-  }
-
-  function buildChips(){
-    const tray=q('#chips-anc'); tray.innerHTML='';
-    state.cards = state.events.map(e=>({id:e.id,t:e.label,d:e.d}));
-    // shuffle
-    for(let i=state.cards.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [state.cards[i],state.cards[j]]=[state.cards[j],state.cards[i]]; }
-    state.cards.forEach(e=>{
-      const c=document.createElement('div'); c.className='chip'; c.id='chip-'+e.id; c.textContent=e.t;
-      tray.appendChild(c); attachDrag(c,e.id);
-    });
-  }
-
-  function attachDrag(el,id){
-    let offX=0,offY=0,ghost=null,hot=null;
-    const down=(ev)=>{
-      const p=(ev.touches?.[0])||ev, r=el.getBoundingClientRect();
-      offX=p.clientX-r.left; offY=p.clientY-r.top;
-      ghost=el.cloneNode(true); ghost.classList.add('ghost','chip','dragging');
-      ghost.style.width=r.width+'px'; ghost.style.height=r.height+'px';
-      document.body.appendChild(ghost); el.style.visibility='hidden';
-      move(p.clientX,p.clientY);
-      window.addEventListener('pointermove', mv, {passive:false});
-      window.addEventListener('pointerup', up, {once:true});
-      window.addEventListener('touchmove', mv, {passive:false});
-      window.addEventListener('touchend', up, {once:true});
-      ev.preventDefault();
-    };
-    const move=(cx,cy)=>{
-      ghost.style.transform=`translate3d(${cx-offX}px,${cy-offY}px,0)`;
-      const u=document.elementFromPoint(cx,cy);
-      const slot=u?.closest?.('.slot');
-      if(slot){ if(hot&&hot!==slot) hot.classList.remove('hover'); hot=slot; hot.classList.add('hover'); }
-      else if(hot){ hot.classList.remove('hover'); hot=null; }
-    };
-    const mv=(ev)=>{ const p=(ev.touches?.[0])||ev; move(p.clientX,p.clientY); ev.preventDefault(); };
-    const up=()=>{
-      qa('.slot.hover').forEach(s=>s.classList.remove('hover'));
-      if(hot){ place(id,hot); ghost.remove(); return; }
-      el.style.visibility=''; ghost.remove();
-    };
-    el.addEventListener('pointerdown', down);
-    el.addEventListener('touchstart', down, {passive:false});
-  }
-
-  function place(id,slot){
-    const want=+slot.dataset.idx;
-    const rank=state.ordered.findIndex(x=>x.id===id);
-
-    state.tries++; q('#tries-anc').textContent=state.tries;
-
-    if(rank===want){
-      const card=state.cards.find(x=>x.id===id);
-
-      // replace capsule with clean text slightly nudged further from the axis
-      const topPx=parseInt(slot.style.top,10);
-      const AX=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--axis-top'));
-      const nudge=8;
-      const label=document.createElement('div');
-      label.className='label';
-      label.style.left=slot.style.left;
-      label.style.top = (topPx + (topPx>AX ? nudge : -nudge))+'px';
-      label.textContent=card.t;
-
-      slot.replaceWith(label);
-      q('#chip-'+id)?.remove();
-
-      state.placed++; q('#correct-anc').textContent=state.placed;
-      if(state.placed===state.cards.length) finish();
-    }else{
-      q('#chip-'+id)?.style.removeProperty('visibility'); // snap back
-    }
-  }
-
-  /* Timer / scoring */
-  const fmt=ms=>{const s=Math.floor(ms/1000),m=Math.floor(s/60),ss=String(s%60).padStart(2,'0');return String(m).padStart(2,'0')+':'+ss;};
-  function startTimer(){ state.t0=Date.now(); clearInterval(state.timer); state.timer=setInterval(()=>{ q('#time-anc').textContent=fmt(Date.now()-state.t0); }, 200); }
-  function stopTimer(){ clearInterval(state.timer); state.timer=null; }
-
-  function start(){
-    state.events = DATA.map(e=>({id:uid(), ...e}));
-    state.placed=0; state.tries=0;
-    q('#correct-anc').textContent='0'; q('#tries-anc').textContent='0'; q('#time-anc').textContent='00:00';
-    buildTimeline(); buildChips(); q('#end-anc').classList.add('hidden'); startTimer();
-  }
-  function finish(){
-    stopTimer();
-    const total=state.cards.length;
-    const elapsed=fmt(Date.now()-state.t0);
-    q('#summary-anc').textContent=`Time: ${elapsed} · Correct: ${state.placed}/${total} · Attempts: ${state.tries}`;
-    q('#end-anc').classList.remove('hidden');
-  }
-
-  q('#start-anc').addEventListener('click', start);
-  q('#restart-anc').addEventListener('click', start);
-  q('#again-anc')?.addEventListener('click', start);
-})();
-</script>
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Ancient History</title>
-<style>
-  :root{
-    /* Compact spacing */
-    --slot-w:80px; --slot-h:34px; --gap:4px;
-
-    /* Axis & offsets */
-    --lane-h:210px; --axis-top:108px;
-    --off-top:80px;     /* top capsule distance from axis */
-    --off-bottom:50px;  /* bottom capsule distance (raised closer to axis) */
-    --stem-scale:0.65;  /* stems are 65% of the offset */
-
-    /* Theme */
-    --fg:#2a1a00; --muted:#4b2e05;
-    --bg1:#e2ce22; --bg2:rgb(227,193,45); --bg3:#a48c200;
-
-    /* Buttons */
-    --btn:#cf5950; --btn-b:#a14d14; --btnH:#cc5a16;
-    --btnP:#b1271e; --btnP-b:#8b1d1d; --btnP-H:#7c3a19;
-
-    /* Timeline colors */
-    --axis:#000;  /* black axis */
-    --stem:#777;  /* medium gray stems */
-
-    /* Capsules & chips */
-    --cap-bg:rgba(255,242,155,0.78); --cap-b:#a5691c;
-    --chip-bg:#fff9e6; --chip-b:#a5691c;
-  }
-
-  *{box-sizing:border-box}
-  html,body{
-    margin:0; font-family:system-ui,Segoe UI,Roboto,sans-serif; color:var(--fg);
-    background:linear-gradient(to bottom, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
-  }
-  .wrap{width:100%;padding:16px 10px}
-  h1{margin:0 0 4px;font-size:26px}
-  .sub{color:var(--muted);margin-bottom:10px}
-
-  button{background:var(--btn);color:var(--fg);border:1px solid var(--btn-b);border-radius:12px;padding:8px 12px;cursor:pointer;transition:background .2s}
-  button:hover{background:var(--btnH)}
-  button.primary{background:var(--btnP);border:1px solid var(--btnP-b);color:#fff;font-weight:700}
-  button.primary:hover{background:var(--btnP-H)}
-
-  .panel{background:#ffe9b388;border:1px solid #a5691c;border-radius:14px;padding:10px;margin-bottom:10px}
-  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-  .hud{display:flex;gap:14px;align-items:center;font-weight:700;color:#3a2606}
-  .hud .pill{padding:4px 8px;border:1px solid #a5691c;border-radius:999px;background:#fff9e0}
-
-  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:#fff4d7;border:1px solid var(--chip-b);border-radius:10px}
-  .chip{
-    user-select:none; -webkit-user-select:none; touch-action:none;
-    background:var(--chip-bg); border:1px solid var(--chip-b);
-    padding:6px 10px; border-radius:999px; box-shadow:0 4px 10px rgba(0,0,0,.08);
-    cursor:grab; font-weight:600; font-size:14px; white-space:nowrap; max-width:360px; overflow:hidden; text-overflow:ellipsis;
-  }
-  .chip.dragging{opacity:.93;cursor:grabbing;box-shadow:0 8px 16px rgba(0,0,0,.18)}
-  .ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;transform:translate3d(0,0,0)}
-
-  /* Timeline */
-  .lane-wrap{position:relative;border:1px solid #d8c195;background:#fff;border-radius:12px;padding:14px;overflow-x:hidden}
-  .lane{position:relative;height:var(--lane-h);min-width:100%}
-  .axis{position:absolute;left:0;right:0;top:var(--axis-top);height:2px;background:var(--axis);z-index:2;pointer-events:none}
-
-  .stem{position:absolute;width:2px;background:var(--stem);z-index:2;pointer-events:none}
-
-  /* Date labels; we place them above for top slots, below for bottom slots */
-  .date{
-    position:absolute; z-index:3; pointer-events:none;
-    font-size:12px; font-weight:900; color:#1c1201; text-align:left;
-    transform:translateX(2px); white-space:nowrap;
-  }
-
-  .slot{
-    position:absolute; width:var(--slot-w); height:var(--slot-h);
-    border-radius:999px; display:flex; align-items:center; justify-content:center;
-    text-align:center; padding:0 8px; z-index:3;
-    background:var(--cap-bg); border:2px dashed var(--cap-b); color:#2a1a00; font-weight:700;
-  }
-  .slot.hover{box-shadow:0 0 0 4px rgba(0,0,0,.08)}
-
-  .label{
-    position:absolute; width:var(--slot-w); padding:0 2px; background:transparent; border:0; height:auto; z-index:3;
-    color:#1a1200; font-weight:800; font-size:14px; text-align:center; pointer-events:none;
-  }
-
-  .end{text-align:center;padding:10px}
-  .hidden{display:none}
-</style>
-</head>
-<body>
-<div id="app-anc" class="wrap">
-  <h1>Ancient History</h1>
-  <div class="sub">Drag each <b>event</b> to its year.</div>
-
-  <div class="panel">
-    <div class="bar">
-      <div class="hud">
-        <span class="pill">⏱️ Time: <span id="time-anc">00:00</span></span>
-        <span class="pill">✅ Correct: <span id="correct-anc">0</span></span>
-        <span class="pill">🎯 Attempts: <span id="tries-anc">0</span></span>
-      </div>
-      <div class="bar">
-        <button id="start-anc" class="primary">Start</button>
-        <button id="restart-anc">Restart</button>
-      </div>
+    <div class="progress">
+      <div>Card <span id="idx">0</span>/<span id="total">0</span></div>
+      <div>Known: <span id="known">0</span> • Unknown: <span id="unknown">0</span></div>
     </div>
-  </div>
 
-  <div class="lane-wrap">
-    <div class="lane" id="lane-anc">
-      <div class="axis"></div>
-      <div id="ticks-anc"></div>
-      <div id="slots-anc"></div>
+    <div class="card" id="card">
+      <div class="side" id="side"><strong>Choose set &#x2192</strong>, then click <strong>Load Set</strong>.</div>
+      <div style="position:absolute;right:14px;top:12px" class="chip">Space = flip</div>
     </div>
+
+    <div class="controls">
+      <button id="prev">← Prev</button>
+      <button id="flip" class="primary">Flip</button>
+      <button id="next">Next →</button>
+      <button id="again">Again <span class="kbd">1</span></button>
+      <button id="good">Good <span class="kbd">2</span></button>
+      <button id="easy">Easy <span class="kbd">3</span></button>
+    </div>
+
+    <details class="selftest" id="selftest"><summary>Self‑tests</summary><div id="selftest-results"></div></details>
+    <details class="debug"><summary>Debug</summary>
+      <div>Repo: <code id="dbg-repo"></code> | Branch: <code id="dbg-branch"></code> | Subpath: <code id="dbg-subpath"></code></div>
+      <div>Last URL: <code id="dbg-url"></code></div>
+      <pre id="dbg-log"></pre>
+    </details>
   </div>
 
-  <div class="chips" id="chips-anc" style="margin-top:8px"></div>
+  <script>
+    // ===== Config =====
+    const REPO = "thdegrer-crypto/AV.-Roman-Republic"; // change this for a different repo
+    let BRANCH = "main"; // set to "" to auto-detect
+    const SUBPATH = "";  // keep '' for root
+    const NO_DELIM_BEHAVIOR = 'blankBack'; // 'skip' | 'blankBack' | 'useSame'
 
-  <div id="end-anc" class="panel hidden end">
-    <h3>You finished!</h3>
-    <p id="summary-anc"></p>
-    <button class="primary" id="again-anc">Play Again</button>
-  </div>
-</div>
+    // ===== Utilities =====
+    const DAY = 24*60*60*1000; const now = () => Date.now(); const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+    const LEARNING_STEPS = [60,600];
+    const $ = (id)=>document.getElementById(id);
+    const setStatus = (t)=> $('status').textContent = t;
+    const logDbg = (m)=>{ const el=$('dbg-log'); if(el) el.textContent += m + "\n"; };
 
-<script>
-(function(){
-  const root=document.getElementById('app-anc');
-  const q=s=>root.querySelector(s);
-  const qa=s=>Array.from(root.querySelectorAll(s));
-  const uid=()=>('id-'+Math.random().toString(36).slice(2)+Date.now());
-
-  function dateKey(str){
-    const neg = /^-/.test(str);
-    const p = str.replace(/^-/,'').split('-');
-    const y = +(p[0]||'1'), m=+(p[1]||'1'), d=+(p[2]||'1');
-    const k=(y*12+(m-1))*31+(d-1);
-    return neg? -k : k;
-  }
-
-  /* Single-year points only — from your text */
-  const DATA = [
-    { tick:'c. 1800 B.C.', d:'-1800', label:'Hebrews in the Fertile Crescent' },
-    { tick:'1900 B.C.', d:'-1900', label:'Babylonian Empire begins' },
-    { tick:'1600 B.C.', d:'-1600', label:'Babylonian Empire ends' },
-    { tick:'c. 1500 B.C.', d:'-1500', label:'Aryans conquer India' },
-    { tick:'1500 B.C.', d:'-1500-06-01', label:'Latins move into Italy' },
-    { tick:'559 B.C.', d:'-0559', label:'Persian Empire begins' },
-    { tick:'330 B.C.', d:'-0330', label:'Persian Empire ends' },
-    { tick:'500 B.C.', d:'-0500', label:'Classical Age of Greece begins' },
-    { tick:'300 B.C.', d:'-0300', label:'Classical Age of Greece ends' },
-    { tick:'c. 350 B.C.', d:'-0350', label:'Hellenistic Age begins' },
-    { tick:'c. 150 B.C.', d:'-0150', label:'Hellenistic Age ends' },
-    { tick:'509 B.C.', d:'-0509', label:'Roman Republic founded' },
-    { tick:'27 B.C.',  d:'-0027', label:'Roman Republic ends' },
-    { tick:'264 B.C.', d:'-0264', label:'Punic Wars begin' },
-    { tick:'146 B.C.', d:'-0146', label:'Punic Wars end' },
-    { tick:'60 B.C.', d:'-0060', label:'Civil War in the Roman Republic' },
-    { tick:'03/15/44 B.C.', d:'-0044-03-15', label:'Julius Caesar assassinated' },
-    { tick:'A.D. 380', d:'0380', label:'Christianity official in the Empire' },
-    { tick:'A.D. 476', d:'0476', label:'Fall of the Western Roman Empire' },
-    { tick:'A.D. 500', d:'0500', label:'Germanic control of former Western Empire' },
-  ];
-
-  let state={events:[],ordered:[],cards:[],placed:0,tries:0,t0:0,timer:null};
-
-  function buildTimeline(){
-    const css=getComputedStyle(document.documentElement);
-    const W=parseInt(css.getPropertyValue('--slot-w'));
-    const H=parseInt(css.getPropertyValue('--slot-h'));
-    const AX=parseInt(css.getPropertyValue('--axis-top'));
-    const OFFT=parseInt(css.getPropertyValue('--off-top'));
-    const OFFB=parseInt(css.getPropertyValue('--off-bottom'));
-    const STEMSCALE=parseFloat(css.getPropertyValue('--stem-scale'))||0.65;
-
-    const slots=q('#slots-anc'); slots.innerHTML='';
-    const lane=q('#lane-anc');
-    lane.style.width='100%'; // fill container
-    const innerW=lane.getBoundingClientRect().width; // robust width
-
-    // order events chronologically
-    state.ordered = state.events.slice().sort((a,b)=>dateKey(a.d)-dateKey(b.d));
-    const n = state.ordered.length;
-    const step = innerW / n; // even spacing across width
-
-    // clear old stems/dates
-    qa('.stem,.date').forEach(n=>n.remove());
-
-    for(let i=0;i<n;i++){
-      const up   = (i%2===0);
-      const off  = up ? OFFT : OFFB;
-      const stemLen = Math.round(off * STEMSCALE);
-      const center = Math.round((i + 0.5) * step);
-      const left   = Math.round(center - W/2);
-
-      /* stem (gray), from axis toward capsule */
-      const stem=document.createElement('div');
-      stem.className='stem';
-      stem.style.left=(center-1)+'px';
-      stem.style.top = up ? (AX - stemLen)+'px' : (AX + 2)+'px';
-      stem.style.height = stemLen+'px';
-      lane.appendChild(stem);
-
-      /* date label: ABOVE axis for top slots, BELOW axis for bottom slots */
-      const date=document.createElement('div');
-      date.className='date';
-      date.style.left = center+'px';
-      date.style.top  = up ? (AX - 18)+'px' : (AX + 6)+'px';
-      date.textContent = state.ordered[i].tick;
-      lane.appendChild(date);
-
-      /* capsule slot */
-      const slot=document.createElement('div');
-      slot.className='slot';
-      slot.dataset.idx=i;
-      slot.style.left=left+'px';
-      slot.style.top = up ? (AX - off - H)+'px' : (AX + off)+'px';
-      slots.appendChild(slot);
+    // ===== Parser: one card per line (";" first, then ",") =====
+    function toCardsFromLines(text){
+      const cards=[];
+      const lines = text.split(/\r?\n/);
+      for (let raw of lines){
+        const line = (raw||'').trim();
+        if (!line || /^(#|\/\/)/.test(line)) continue;
+        let idx = line.indexOf(';');
+        if (idx === -1) idx = line.indexOf(',');
+        let front='', back='';
+        if (idx === -1){
+          if (NO_DELIM_BEHAVIOR === 'skip') continue;
+          if (NO_DELIM_BEHAVIOR === 'useSame'){ front=line; back=line; }
+          else { front=line; back=''; }
+        } else {
+          front = line.slice(0, idx).trim();
+          back  = line.slice(idx+1).trim();
+        }
+        if (!front && !back) continue;
+        cards.push({ front, back, htmlFront: front, htmlBack: back, tags: [] });
+      }
+      return cards;
     }
-  }
 
-  function buildChips(){
-    const tray=q('#chips-anc'); tray.innerHTML='';
-    state.cards = state.events.map(e=>({id:e.id,t:e.label,d:e.d}));
-    // shuffle
-    for(let i=state.cards.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [state.cards[i],state.cards[j]]=[state.cards[j],state.cards[i]]; }
-    state.cards.forEach(e=>{
-      const c=document.createElement('div'); c.className='chip'; c.id='chip-'+e.id; c.textContent=e.t;
-      tray.appendChild(c); attachDrag(c,e.id);
-    });
-  }
+    // ===== SRS =====
+    const state = { cards:[], idx:0, face:'front', filteredIdxs:[], queue:[], srs:{} };
+    function srsFor(i){ if(!state.srs[i]) state.srs[i]={due:0,ease:2.5,interval:0,reps:0,lapses:0,queue:'learning',step:0}; return state.srs[i]; }
+    function rebuildQueue(){ const t=now(); state.filteredIdxs=state.cards.map((_,i)=>i); const due=[],future=[]; for(const i of state.filteredIdxs){ const s=srsFor(i); if(!s.due||s.due<=t) due.push(i); else future.push(i);} due.sort((a,b)=>(srsFor(a).due||0)-(srsFor(b).due||0)); future.sort((a,b)=>srsFor(a).due-srsFor(b).due); state.queue=due.concat(future); state.idx=0; state.face='front'; }
+    function currentIndex(){ return state.queue[state.idx]; }
+    function render(){ const i=currentIndex(); $('idx').textContent=state.cards.length?((i!=null?i:0)+1):0; $('total').textContent=state.cards.length; let k=0,u=0; const t=now(); for(const j of state.filteredIdxs){ const s=srsFor(j); if(s.queue==='review'&&s.interval>=1) k++; else u++; } $('known').textContent=k; $('unknown').textContent=u; const card=state.cards[i]; if(!card){ $('side').textContent = state.filteredIdxs.length? 'All caught up.' : 'No cards loaded.'; return; } $('side').innerHTML = state.face==='front' ? (card.htmlFront||card.front) : (card.htmlBack||card.back); }
+    function flip(){ state.face = state.face==='front'?'back':'front'; render(); }
+    function next(){ if(state.idx<state.queue.length-1){ state.idx++; state.face='front'; render(); } }
+    function prev(){ if(state.idx>0){ state.idx--; state.face='front'; render(); } }
+    function scheduleLearning(s,q){ if(q==='again'){ s.step=0; s.queue='learning'; s.due=now()+LEARNING_STEPS[0]*1000; return;} if(s.step<LEARNING_STEPS.length-1){ s.step++; s.queue='learning'; s.due=now()+LEARNING_STEPS[s.step]*1000; } else { s.queue='review'; s.step=0; if(q==='easy'){ s.interval=3; s.ease=clamp((s.ease||2.5)+0.15,1.3,3.0);} else { s.interval=1; } s.due=now()+s.interval*DAY; } }
+    function scheduleReview(s,q){ if(q==='again'){ s.lapses=(s.lapses||0)+1; s.queue='learning'; s.step=0; s.interval=0; s.due=now()+LEARNING_STEPS[0]*1000; s.ease=clamp((s.ease||2.5)-0.2,1.3,3.0); return;} s.reps=(s.reps||0)+1; s.ease=clamp((s.ease||2.5)+(q==='easy'?0.15:0),1.3,3.0); const prevI=Math.max(1,s.interval||1); let newI=Math.round(prevI*s.ease); if(q==='good') newI=Math.max(newI,prevI+1); if(q==='easy') newI=Math.max(newI,prevI+3); s.interval=newI; s.queue='review'; s.due=now()+s.interval*DAY; }
+    function grade(type){ const i=currentIndex(); if(i==null) return; const s=srsFor(i); if(state.face==='front'){ flip(); return;} if(s.queue==='learning'||s.interval<1){ scheduleLearning(s, type==='again'?'again':(type==='easy'?'easy':'good')); } else { scheduleReview(s,type);} rebuildQueue(); render(); }
 
-  function attachDrag(el,id){
-    let offX=0,offY=0,ghost=null,hot=null;
-    const down=(ev)=>{
-      const p=(ev.touches?.[0])||ev, r=el.getBoundingClientRect();
-      offX=p.clientX-r.left; offY=p.clientY-r.top;
-      ghost=el.cloneNode(true); ghost.classList.add('ghost','chip','dragging');
-      ghost.style.width=r.width+'px'; ghost.style.height=r.height+'px';
-      document.body.appendChild(ghost); el.style.visibility='hidden';
-      move(p.clientX,p.clientY);
-      window.addEventListener('pointermove', mv, {passive:false});
-      window.addEventListener('pointerup', up, {once:true});
-      window.addEventListener('touchmove', mv, {passive:false});
-      window.addEventListener('touchend', up, {once:true});
-      ev.preventDefault();
-    };
-    const move=(cx,cy)=>{
-      ghost.style.transform=`translate3d(${cx-offX}px,${cy-offY}px,0)`;
-      const u=document.elementFromPoint(cx,cy);
-      const slot=u?.closest?.('.slot');
-      if(slot){ if(hot&&hot!==slot) hot.classList.remove('hover'); hot=slot; hot.classList.add('hover'); }
-      else if(hot){ hot.classList.remove('hover'); hot=null; }
-    };
-    const mv=(ev)=>{ const p=(ev.touches?.[0])||ev; move(p.clientX,p.clientY); ev.preventDefault(); };
-    const up=()=>{
-      qa('.slot.hover').forEach(s=>s.classList.remove('hover'));
-      if(hot){ place(id,hot); ghost.remove(); return; }
-      el.style.visibility=''; ghost.remove();
-    };
-    el.addEventListener('pointerdown', down);
-    el.addEventListener('touchstart', down, {passive:false});
-  }
-
-  function place(id,slot){
-    const want=+slot.dataset.idx;
-    const rank=state.ordered.findIndex(x=>x.id===id);
-
-    state.tries++; q('#tries-anc').textContent=state.tries;
-
-    if(rank===want){
-      const card=state.cards.find(x=>x.id===id);
-
-      // replace capsule with clean text slightly nudged further from the axis
-      const topPx=parseInt(slot.style.top,10);
-      const AX=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--axis-top'));
-      const nudge=8;
-      const label=document.createElement('div');
-      label.className='label';
-      label.style.left=slot.style.left;
-      label.style.top = (topPx + (topPx>AX ? nudge : -nudge))+'px';
-      label.textContent=card.t;
-
-      slot.replaceWith(label);
-      q('#chip-'+id)?.remove();
-
-      state.placed++; q('#correct-anc').textContent=state.placed;
-      if(state.placed===state.cards.length) finish();
-    }else{
-      q('#chip-'+id)?.style.removeProperty('visibility'); // snap back
+    // ===== GitHub fetch =====
+    function toRawURL(repo, branch, path){
+      const clean = (path||'').replace(/^\/+/, '');
+      const encodedPath = clean.split('/').map(encodeURIComponent).join('/');
+      return `https://raw.githubusercontent.com/${repo}/${branch}/${encodedPath}`;
     }
-  }
+    async function getDefaultBranch(repo){
+      const r = await fetch(`https://api.github.com/repos/${repo}`); if(!r.ok) throw new Error(`Repo info failed (HTTP ${r.status})`);
+      const j = await r.json(); return j.default_branch || 'main';
+    }
+    async function listFiles(){
+      try{
+        setStatus('Listing…');
+        let branch = BRANCH && BRANCH.trim(); if(!branch){ branch = await getDefaultBranch(REPO); BRANCH = branch; }
+        let files = [];
+        let r = await fetch(`https://api.github.com/repos/${REPO}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+        if(r.ok){ const tree = await r.json(); if(tree && Array.isArray(tree.tree)) files = tree.tree.filter(x=>x.type==='blob' && (!SUBPATH||x.path.startsWith(SUBPATH))).map(x=>({path:x.path})); }
+        if(!files.length){ r = await fetch(`https://api.github.com/repos/${REPO}/contents/${SUBPATH}?ref=${encodeURIComponent(branch)}`); if(r.ok){ const arr = await r.json(); if(Array.isArray(arr)) files = arr.filter(x=>x.type==='file').map(x=>({path: SUBPATH? (SUBPATH.replace(/\/$/,'')+'/'+x.name) : x.name})); } }
+        files.sort((a,b)=>a.path.localeCompare(b.path));
+        const sel=$('fileList'); sel.innerHTML = files.length? files.map(f=>`<option value="${f.path}">${f.path}</option>`).join('') : '<option>(no files found)</option>';
+        setStatus(files.length? `Found ${files.length} file(s) on ${branch}` : `No files on ${branch}`);
+      }catch(e){ setStatus('Error listing: '+(e?.message||e)); }
+    }
+    async function loadSelected(){
+      const sel=$('fileList'); const path=sel?.value; if(!path) return; try{
+        const url = toRawURL(REPO, BRANCH||'main', path);
+        const res = await fetch(url,{cache:'no-store'});
+        if(!res.ok){ setStatus('Load failed: '+res.status+ (res.statusText? ' '+res.statusText : '')); return; }
+        const text = await res.text();
+        const cards = toCardsFromLines(text);
+        if(!cards.length){ setStatus('No valid lines (expected question;answer or question,answer)'); $('side').textContent = 'No cards loaded — check your file format.'; return; }
+        state.cards = cards; state.srs = {}; rebuildQueue(); render(); setStatus('Loaded: '+ path.split('/').pop());
+      }catch(e){ setStatus('Error loading: '+(e?.message||e)); }
+    }
 
-  /* Timer / scoring */
-  const fmt=ms=>{const s=Math.floor(ms/1000),m=Math.floor(s/60),ss=String(s%60).padStart(2,'0');return String(m).padStart(2,'0')+':'+ss;};
-  function startTimer(){ state.t0=Date.now(); clearInterval(state.timer); state.timer=setInterval(()=>{ q('#time-anc').textContent=fmt(Date.now()-state.t0); }, 200); }
-  function stopTimer(){ clearInterval(state.timer); state.timer=null; }
+    // ===== Events =====
+    $('refreshBtn').onclick = listFiles; $('loadBtn').onclick = loadSelected;
+    $('flip').onclick = flip; $('next').onclick = next; $('prev').onclick = prev; $('again').onclick = ()=>grade('again'); $('good').onclick = ()=>grade('good'); $('easy').onclick = ()=>grade('easy');
+    window.addEventListener('keydown', (e)=>{ if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return; if(e.code==='Space'){ e.preventDefault(); flip(); } if(e.key==='ArrowRight') next(); if(e.key==='ArrowLeft') prev(); if(e.key==='1') grade('again'); if(e.key==='2') grade('good'); if(e.key==='3') grade('easy'); });
 
-  function start(){
-    state.events = DATA.map(e=>({id:uid(), ...e}));
-    state.placed=0; state.tries=0;
-    q('#correct-anc').textContent='0'; q('#tries-anc').textContent='0'; q('#time-anc').textContent='00:00';
-    buildTimeline(); buildChips(); q('#end-anc').classList.add('hidden'); startTimer();
-  }
-  function finish(){
-    stopTimer();
-    const total=state.cards.length;
-    const elapsed=fmt(Date.now()-state.t0);
-    q('#summary-anc').textContent=`Time: ${elapsed} · Correct: ${state.placed}/${total} · Attempts: ${state.tries}`;
-    q('#end-anc').classList.remove('hidden');
-  }
-
-  q('#start-anc').addEventListener('click', start);
-  q('#restart-anc').addEventListener('click', start);
-  q('#again-anc')?.addEventListener('click', start);
-})();
-</script>
+    // Auto
+    listFiles();
+  </script>
 </body>
 </html>
